@@ -12,3 +12,5 @@ release/
 release-notes.md
 
 .demo-data/
+.m2-demo/
+examples/screenshot-demo/target/

@@ -1,0 +1,14 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: feelpost-screen-demo
+  jackson:
+    default-property-inclusion: always
+    serialization:
+      indent-output: true
+
+logging:
+  level:
+    com.demo.screen: INFO
