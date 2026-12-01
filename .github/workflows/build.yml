@@ -112,7 +112,27 @@ jobs:
           prerelease: false
           overwrite_files: true
 
+      - name: Resolve Gitee DNS
+        shell: bash
+        run: |
+          if getent hosts gitee.com >/dev/null 2>&1; then
+            echo "gitee.com resolved"
+            exit 0
+          fi
+          echo "gitee.com lookup failed; trying public resolvers"
+          printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee /etc/resolv.conf >/dev/null
+          for i in $(seq 1 12); do
+            if getent hosts gitee.com >/dev/null 2>&1; then
+              echo "gitee.com resolved after retry"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::gitee.com DNS is still unavailable"
+          exit 1
+
       - name: Sync code and release to Gitee
+        timeout-minutes: 60
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
           GITEE_OWNER: smileemile
@@ -131,6 +151,21 @@ jobs:
             git tag "$GITEE_TAG" HEAD
           fi
           GITEE_REMOTE="https://smileemile:${GITEE_TOKEN}@gitee.com/smileemile/feelpost.git"
-          git push "$GITEE_REMOTE" HEAD:main
-          git push "$GITEE_REMOTE" "refs/tags/${GITEE_TAG}:refs/tags/${GITEE_TAG}"
-          node scripts/publish-gitee.mjs
+
+          retry() {
+            local attempt=1
+            local max=6
+            while [[ "$attempt" -le "$max" ]]; do
+              if "$@"; then
+                return 0
+              fi
+              echo "Attempt ${attempt}/${max} failed; retrying in 20s..."
+              sleep 20
+              attempt=$((attempt + 1))
+            done
+            return 1
+          }
+
+          retry git push "$GITEE_REMOTE" HEAD:main
+          retry git push "$GITEE_REMOTE" "refs/tags/${GITEE_TAG}:refs/tags/${GITEE_TAG}"
+          retry node scripts/publish-gitee.mjs
