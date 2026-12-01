@@ -656,12 +656,12 @@ npm run dist:win         # Windows .exe</code></pre>
       const release = releases.find((item) => !item.prerelease) || releases[0]
       const tag = String(release.tag_name || '').trim()
       if (!tag) return null
+      const assetList = Array.isArray(release.assets) ? release.assets : []
+      if (assetList.length === 0) return null
       return {
         tag_name: tag,
         html_url: release.html_url || GITEE_RELEASES,
-        assets: Array.isArray(release.assets)
-          ? release.assets.map((asset) => ({ name: asset.name || '', browser_download_url: asset.browser_download_url || '' }))
-          : []
+        assets: assetList.map((asset) => ({ name: asset.name || '', browser_download_url: asset.browser_download_url || '' }))
       }
     }
     function applyGiteeRelease(release) {

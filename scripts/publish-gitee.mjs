@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import { execFileSync } from 'node:child_process'
 
 /**
  * Publish the artifacts produced by the GitHub workflow to a Gitee Release.
@@ -119,22 +120,31 @@ async function deleteAttachment(releaseId, attachmentId) {
 }
 
 async function uploadAttachment(releaseId, file) {
-  const contents = await readFile(file)
-  const form = new FormData()
-  form.append('access_token', token)
-  form.append('file', new Blob([contents]), basename(file))
-  const response = await fetch(apiUrl(`/repos/${owner}/${repo}/releases/${releaseId}/attach_files`), {
-    method: 'POST',
-    body: form,
-    signal: AbortSignal.timeout(600_000),
-  })
-  const text = await response.text()
-  let data = null
-  try { data = text ? JSON.parse(text) : null } catch { data = text }
-  if (!response.ok) {
-    throw new Error(`Upload ${basename(file)} failed (${response.status}): ${String(typeof data === 'string' ? data : JSON.stringify(data)).slice(0, 500)}`)
+  // Use curl instead of Node fetch for multipart uploads. Gitee's upload
+  // endpoint is slow/unstable for large files from GitHub-hosted runners and
+  // undici tends to surface the failure only as an opaque "fetch failed".
+  const endpoint = `${API}/repos/${owner}/${repo}/releases/${releaseId}/attach_files`
+  const args = [
+    '--silent', '--show-error', '--fail',
+    '--http1.1',
+    '--ipv4',
+    '--connect-timeout', '30',
+    '--max-time', '600',
+    '-H', 'Expect:',
+    '--retry', '1',
+    '--retry-delay', '5',
+    '-X', 'POST',
+    '--form-string', `access_token=${token}`,
+    '--form', `file=@${file}`,
+    endpoint,
+  ]
+  try {
+    const text = execFileSync('curl', args, { encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 })
+    try { return text ? JSON.parse(text) : null } catch { return text }
+  } catch (error) {
+    const detail = String(error.stderr || error.stdout || error.message || error).trim().slice(0, 500)
+    throw new Error(`Upload ${basename(file)} failed: ${detail}`)
   }
-  return data
 }
 
 async function main() {
