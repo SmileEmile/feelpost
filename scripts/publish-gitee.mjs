@@ -102,7 +102,8 @@ async function createOrUpdateRelease(body) {
     release = await api(`/repos/${owner}/${repo}/releases/${release.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ body }).toString(),
+      // Gitee requires tag_name and name on release updates too.
+      body: new URLSearchParams({ tag_name: tag, name: releaseName, body }).toString(),
     })
     console.log(`Updated Gitee release ${tag} (${release.id})`)
   } catch (error) {
@@ -170,6 +171,7 @@ async function main() {
         await deleteAttachment(release.id, existing.id)
         console.log(`Removed old Gitee attachment: ${file.name}`)
       }
+      console.log(`Uploading to Gitee: ${file.name} (${(file.size / 1000 / 1000).toFixed(1)}MB)`)
       await uploadAttachment(release.id, file.path)
       console.log(`Uploaded to Gitee: ${file.name} (${(file.size / 1000 / 1000).toFixed(1)}MB)`)
     } catch (error) {
