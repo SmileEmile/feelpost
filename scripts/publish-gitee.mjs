@@ -1,13 +1,15 @@
-import { readFile, readdir, stat } from 'node:fs/promises'
+import { copyFile, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 
 /**
- * Publish the artifacts produced by the GitHub workflow to a Gitee Release.
+ * Publish GitHub Actions artifacts to Gitee.
  *
- * Gitee hard-limits a single release attachment to ~100 MB. Larger files are
- * intentionally skipped and remain available from GitHub Releases. The website
- * falls back to GitHub per asset when Gitee does not have it.
+ * Gitee's release attachment endpoint rejects/times out uploads from
+ * GitHub-hosted runners, so assets that fit under Gitee's 100MB per-file limit
+ * are stored in a dedicated `downloads` branch and linked from the Gitee
+ * Release body. The website reads a small manifest embedded in that body.
  */
 const API = 'https://gitee.com/api/v5'
 const token = process.env.GITEE_TOKEN
@@ -22,6 +24,7 @@ const assetRoots = (process.env.GITEE_ASSET_ROOTS || 'release-assets/feelpost-ma
   .filter(Boolean)
 const maxBytes = 100 * 1000 * 1000
 const releasePage = `https://gitee.com/${owner}/${repo}/releases`
+const rawBase = `https://gitee.com/${owner}/${repo}/raw/downloads`
 
 if (!token) {
   console.error('GITEE_TOKEN is not configured.')
@@ -31,8 +34,6 @@ if (!tag) {
   console.error('GITEE_TAG is not configured.')
   process.exit(1)
 }
-
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 function apiUrl(path) {
   const url = new URL(`${API}${path}`)
@@ -73,6 +74,56 @@ async function listFiles(root) {
   return files
 }
 
+async function listFilesForRoots() {
+  const result = []
+  for (const root of assetRoots) {
+    for (const path of await listFiles(root)) {
+      const info = await stat(path)
+      result.push({ path, name: basename(path), size: info.size })
+    }
+  }
+  return result.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+function downloadKey(name) {
+  if (/arm64[^/]*\.dmg$/i.test(name)) return 'mac-arm64'
+  if (/x64[^/]*\.dmg$/i.test(name)) return 'mac-x64'
+  if (/x64[^/]*Setup\.exe$/i.test(name)) return 'win-x64'
+  if (/arm64[^/]*Setup\.exe$/i.test(name)) return 'win-arm64'
+  if (/x64[^/]*Portable\.exe$/i.test(name)) return 'win-portable'
+  return null
+}
+
+async function publishDownloadsBranch(files) {
+  const work = await mkdtemp(join(tmpdir(), 'feelpost-gitee-'))
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: work })
+    execFileSync('git', ['config', 'user.name', 'FeelPost Bot'], { cwd: work })
+    execFileSync('git', ['config', 'user.email', 'bot@feelpost.dev'], { cwd: work })
+    execFileSync('git', ['checkout', '-q', '--orphan', 'downloads'], { cwd: work })
+
+    const links = {}
+    for (const file of files) {
+      await copyFile(file.path, join(work, file.name))
+      const key = downloadKey(file.name)
+      if (key && !links[key]) links[key] = `${rawBase}/${encodeURIComponent(file.name)}`
+    }
+
+    execFileSync('git', ['add', '.'], { cwd: work })
+    execFileSync('git', ['commit', '-q', '-m', `downloads: ${tag}`], { cwd: work })
+    const remote = `https://smileemile:${token}@gitee.com/smileemile/feelpost.git`
+    console.log(`Pushing ${files.length} Gitee download assets to downloads branch...`)
+    execFileSync('git', [
+      '-c', 'http.version=HTTP/1.1',
+      'push', '--force', remote, 'HEAD:downloads',
+    ], { cwd: work, stdio: 'inherit', timeout: 3_600_000 })
+    console.log('Gitee downloads branch updated')
+    return links
+  } finally {
+    await rm(work, { recursive: true, force: true })
+  }
+}
+
 async function findExistingRelease() {
   const releases = await api(`/repos/${owner}/${repo}/releases?per_page=100`)
   if (!Array.isArray(releases)) return null
@@ -102,7 +153,6 @@ async function createOrUpdateRelease(body) {
     release = await api(`/repos/${owner}/${repo}/releases/${release.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      // Gitee requires tag_name and name on release updates too.
       body: new URLSearchParams({ tag_name: tag, name: releaseName, body }).toString(),
     })
     console.log(`Updated Gitee release ${tag} (${release.id})`)
@@ -112,91 +162,29 @@ async function createOrUpdateRelease(body) {
   return release
 }
 
-async function listAttachments(releaseId) {
-  return await api(`/repos/${owner}/${repo}/releases/${releaseId}/attach_files?per_page=100`)
-}
-
-async function deleteAttachment(releaseId, attachmentId) {
-  await api(`/repos/${owner}/${repo}/releases/${releaseId}/attach_files/${attachmentId}`, { method: 'DELETE' })
-}
-
-async function uploadAttachment(releaseId, file) {
-  // Use curl instead of Node fetch for multipart uploads. Gitee's upload
-  // endpoint is slow/unstable for large files from GitHub-hosted runners and
-  // undici tends to surface the failure only as an opaque "fetch failed".
-  const endpoint = `${API}/repos/${owner}/${repo}/releases/${releaseId}/attach_files`
-  const args = [
-    '--silent', '--show-error', '--fail',
-    '--http1.1',
-    '--ipv4',
-    '--connect-timeout', '30',
-    '--max-time', '600',
-    '-H', 'Expect:',
-    '--retry', '1',
-    '--retry-delay', '5',
-    '-X', 'POST',
-    '--form-string', `access_token=${token}`,
-    '--form', `file=@${file}`,
-    endpoint,
-  ]
-  try {
-    const text = execFileSync('curl', args, { encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 })
-    try { return text ? JSON.parse(text) : null } catch { return text }
-  } catch (error) {
-    const detail = String(error.stderr || error.stdout || error.message || error).trim().slice(0, 500)
-    throw new Error(`Upload ${basename(file)} failed: ${detail}`)
-  }
-}
-
 async function main() {
   const files = await listFilesForRoots()
   const uploadable = files.filter((file) => file.size <= maxBytes)
   const skipped = files.filter((file) => file.size > maxBytes)
+  if (uploadable.length === 0) throw new Error('No Gitee-uploadable files found.')
 
+  const links = await publishDownloadsBranch(uploadable)
+  const linkLines = Object.entries(links).map(([key, url]) => `- ${key}: ${url}`).join('\n')
   const skippedNote = skipped.length
-    ? `\n\n---\n\n### Gitee 国内镜像说明\nGitee 单个附件上限约 100MB，以下文件仍请从 GitHub Releases 下载：\n${skipped.map((file) => `- ${file.name}（${(file.size / 1000 / 1000).toFixed(1)}MB）`).join('\n')}\n\nGitHub Releases: https://github.com/smileemile/feelpost/releases/latest`
-    : '\n\n---\n\n### Gitee 国内镜像\nGitee Release 由 GitHub Actions 自动同步。'
+    ? `\n\n### Gitee 未托管的大文件\nGitee 单个文件上限约 100MB，以下文件请从 GitHub Releases 下载：\n${skipped.map((file) => `- ${file.name}（${(file.size / 1000 / 1000).toFixed(1)}MB）`).join('\n')}\n\nGitHub Releases: https://github.com/smileemile/feelpost/releases/latest`
+    : ''
   let notes = ''
   try { notes = await readFile(bodyFile, 'utf8') } catch {}
-  const release = await createOrUpdateRelease(`${notes}${skippedNote}`)
 
-  const attachments = await listAttachments(release.id)
-  const existingByName = new Map((Array.isArray(attachments) ? attachments : []).map((item) => [item.name, item]))
-
-  let failures = 0
-  for (const file of uploadable) {
-    try {
-      const existing = existingByName.get(file.name)
-      if (existing) {
-        await deleteAttachment(release.id, existing.id)
-        console.log(`Removed old Gitee attachment: ${file.name}`)
-      }
-      console.log(`Uploading to Gitee: ${file.name} (${(file.size / 1000 / 1000).toFixed(1)}MB)`)
-      await uploadAttachment(release.id, file.path)
-      console.log(`Uploaded to Gitee: ${file.name} (${(file.size / 1000 / 1000).toFixed(1)}MB)`)
-    } catch (error) {
-      failures += 1
-      console.error(`Gitee upload failed for ${file.name}: ${error.message}`)
-    }
-  }
-
+  // Keep the download manifest machine-readable for the website.
+  const manifest = `<!-- GITEE_ASSETS:${JSON.stringify({ tag, links })} -->`
+  const body = `${notes}\n\n---\n\n### Gitee 国内镜像\n${linkLines}\n${skippedNote}\n\n${manifest}`
+  const release = await createOrUpdateRelease(body)
+  console.log(`Gitee release: ${releasePage}/tag/${tag}`)
   if (skipped.length) {
     console.log('Skipped files over Gitee 100MB limit:')
     for (const file of skipped) console.log(`- ${file.name} (${(file.size / 1000 / 1000).toFixed(1)}MB)`)
   }
-  console.log(`Gitee release: ${releasePage}/tag/${tag}`)
-  if (failures > 0) process.exitCode = 1
-}
-
-async function listFilesForRoots() {
-  const result = []
-  for (const root of assetRoots) {
-    for (const path of await listFiles(root)) {
-      const info = await stat(path)
-      result.push({ path, name: basename(path), size: info.size })
-    }
-  }
-  return result.sort((a, b) => a.name.localeCompare(b.name))
 }
 
 await main()
