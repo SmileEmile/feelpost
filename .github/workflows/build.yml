@@ -72,6 +72,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -109,3 +111,26 @@ jobs:
           draft: false
           prerelease: false
           overwrite_files: true
+
+      - name: Sync code and release to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_OWNER: smileemile
+          GITEE_REPO: feelpost
+          GITEE_TAG: ${{ steps.meta.outputs.tag }}
+          GITEE_NAME: ${{ steps.meta.outputs.name }}
+          GITEE_BODY_FILE: release-notes.md
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${GITEE_TOKEN}" ]]; then
+            echo "::error::GITEE_TOKEN secret is not configured."
+            exit 1
+          fi
+          if ! git rev-parse "$GITEE_TAG" >/dev/null 2>&1; then
+            git tag "$GITEE_TAG" HEAD
+          fi
+          GITEE_REMOTE="https://smileemile:${GITEE_TOKEN}@gitee.com/smileemile/feelpost.git"
+          git push "$GITEE_REMOTE" HEAD:main
+          git push "$GITEE_REMOTE" "refs/tags/${GITEE_TAG}:refs/tags/${GITEE_TAG}"
+          node scripts/publish-gitee.mjs

@@ -44,13 +44,31 @@ FeelPost 是一个运行在本机的桌面工具，用来把 Spring Boot 后端�
 
 ## 下载
 
-从 [Releases](https://github.com/SmileEmile/feelpost/releases) 下载对应平台安装包：
+官网会按访问网络自动选择下载源：
+
+- 国内网络优先使用 [Gitee Releases](https://gitee.com/smileemile/feelpost/releases)
+- 海外网络使用 [GitHub Releases](https://github.com/SmileEmile/feelpost/releases)
+
+也可以直接访问任一 Release 页面手动选择安装包：
 
 - macOS：`.dmg`（Apple Silicon / Intel）
 - Windows：NSIS 安装包 `.exe`
+- Windows ARM64：NSIS 安装包 `.exe`
 - Windows Portable：免安装 `.exe`
 
+Gitee 单个发行版附件上限约 100MB；超过限制的 macOS 大包会自动回退到 GitHub。Gitee 附件由 GitHub Actions 自动同步。
+
 当前安装包未做代码签名，首次运行可能被系统提示；正式分发前需要补签名。
+
+## 国内镜像
+
+- Gitee 仓库：<https://gitee.com/smileemile/feelpost>
+- Gitee 下载：<https://gitee.com/smileemile/feelpost/releases>
+- GitHub 仓库：<https://github.com/SmileEmile/feelpost>
+
+国内网络下，官网下载菜单会自动切换到 Gitee；Gitee 没有的附件会逐项回退 GitHub。
+
+维护者需要在 GitHub 仓库添加 `GITEE_TOKEN` Secret（Gitee 私人令牌，至少包含 projects 权限），GitHub Actions 才能在创建 GitHub Release 后同步代码、tag 和小于 100MB 的安装包到 Gitee。
 
 ## 快速开始
 
@@ -60,7 +78,12 @@ FeelPost 是一个运行在本机的桌面工具，用来把 Spring Boot 后端�
 - macOS 或 Windows
 
 ```bash
+# GitHub
 git clone https://github.com/SmileEmile/feelpost.git
+
+# 国内网络也可以使用 Gitee 镜像
+# git clone https://gitee.com/smileemile/feelpost.git
+
 cd feelpost
 npm install
 npm run dev

@@ -106,7 +106,7 @@
               <span>下载</span><svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="absolute right-0 top-9 z-50 hidden w-[300px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-soft dark:border-white/10 dark:bg-[#111820]" data-download-menu role="menu">
-              <div class="flex items-center justify-between px-2.5 pb-1.5 pt-1"><p class="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400">选择平台</p><span class="font-mono text-[9px] text-slate-400" data-release-version>v0.1.0</span></div>
+              <div class="flex items-center justify-between px-2.5 pb-1.5 pt-1"><p class="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400">选择平台</p><span class="flex items-center gap-1.5"><span class="rounded-full border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[8px] font-medium text-slate-400 dark:border-white/10 dark:bg-white/5" data-download-source>GitHub</span><span class="font-mono text-[9px] text-slate-400" data-release-version>v0.1.0</span></span></div>
               <a href="https://github.com/SmileEmile/FeelPost/releases/download/v0.1.0/FeelPost-0.1.0-arm64.dmg" target="_blank" rel="noreferrer" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors hover:bg-slate-50 dark:hover:bg-white/5" data-download="mac-arm64">
                 <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.7-3.1.7-.7 0-1.7-.7-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.9-.7s1.7.7 2.9.7c1.2 0 2-1 2.7-2.1.9-1.2 1.2-2.4 1.2-2.5-.1 0-2.4-.9-2.4-3.4zM14.2 6.3c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.6-1.3z"/></svg></span>
                 <span class="min-w-0 flex-1"><span class="block text-[11.5px] font-semibold">macOS <span class="font-normal text-slate-400">.dmg</span></span><span class="block text-[9.5px] text-slate-400">Apple Silicon</span></span>
@@ -155,7 +155,7 @@
         <a href="index.html" class="rounded-md px-2 py-2 text-brand-600 hover:bg-slate-50 dark:text-brand-400 dark:hover:bg-white/5">文档</a>
         <a href="https://github.com/smileemile/feelpost" target="_blank" rel="noreferrer" class="rounded-md px-2 py-2 hover:bg-slate-50 dark:hover:bg-white/5">GitHub</a>
         <div class="mt-1 rounded-md px-2 py-2">
-          <div class="mb-1.5 flex items-center justify-between"><p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">下载</p><span class="font-mono text-[9px] text-slate-400" data-release-version>v0.1.0</span></div>
+          <div class="mb-1.5 flex items-center justify-between"><p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">下载</p><span class="flex items-center gap-1.5"><span class="rounded-full border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[8px] font-medium text-slate-400 dark:border-white/10 dark:bg-white/5" data-download-source>GitHub</span><span class="font-mono text-[9px] text-slate-400" data-release-version>v0.1.0</span></span></div>
           <div class="grid grid-cols-2 gap-1.5">
             <a href="https://github.com/SmileEmile/FeelPost/releases/download/v0.1.0/FeelPost-0.1.0-arm64.dmg" target="_blank" rel="noreferrer" class="rounded-md border border-slate-200 px-2.5 py-2 text-[10.5px] text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5" data-download="mac-arm64">macOS <span class="text-slate-400">Apple Silicon</span></a>
             <a href="https://github.com/SmileEmile/FeelPost/releases/download/v0.1.0/FeelPost-0.1.0-x64.dmg" target="_blank" rel="noreferrer" class="rounded-md border border-slate-200 px-2.5 py-2 text-[10.5px] text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5" data-download="mac-x64">macOS <span class="text-slate-400">Intel</span></a>
@@ -430,6 +430,7 @@
                 <li>Windows ARM64：NSIS 安装包 <code>.exe</code>；</li>
                 <li>Windows Portable：免安装 <code>.exe</code>。</li>
               </ul>
+              <p>国内用户访问官网时，下载链接会自动切换到 <a href="https://gitee.com/smileemile/feelpost/releases" target="_blank" rel="noreferrer">Gitee Releases</a>；Gitee 单附件上限约 100MB，超过限制的包会自动回退 GitHub。</p>
               <p>当前安装包未做代码签名，首次运行可能被系统提示。正式分发前需要补充签名和公证。</p>
               <h3>macOS 提示“FeelPost 已损坏，无法打开”</h3>
               <div class="callout"><strong>这不是安装包损坏。</strong>Chrome 下载后会附加 macOS quarantine 标记；当前 v0.1.0 又未做 Developer ID 签名和公证，Gatekeeper 会把未签名应用显示为“已损坏”。从官方 GitHub Releases 下载后，按下面步骤处理即可。</div>
@@ -443,6 +444,7 @@ open /Applications/FeelPost.app</code></pre>
               <p>另外请确认下载了正确的架构：Apple Silicon 使用 <code>arm64</code> 的 DMG，Intel Mac 使用 <code>x64</code> 的 DMG。Apple Silicon 上误装 x64 版本可能触发额外的 Rosetta 或签名提示。</p>
               <h3>从源码运行</h3>
               <pre class="code-scroll"><code>git clone https://github.com/smileemile/feelpost.git
+# 国内镜像：git clone https://gitee.com/smileemile/feelpost.git
 cd feelpost
 npm install
 npm run dev</code></pre>
@@ -483,6 +485,7 @@ npm run dist:win         # Windows .exe</code></pre>
       <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="页脚导航">
         <a href="../index.html" class="hover:text-slate-900 dark:hover:text-white">官网</a>
         <a href="https://github.com/smileemile/feelpost" target="_blank" rel="noreferrer" class="hover:text-slate-900 dark:hover:text-white">GitHub</a>
+        <a href="https://gitee.com/smileemile/feelpost" target="_blank" rel="noreferrer" class="hover:text-slate-900 dark:hover:text-white">Gitee</a>
         <a href="../index.html#support" class="hover:text-slate-900 dark:hover:text-white">打赏</a>
         <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noreferrer" class="hover:text-slate-900 dark:hover:text-white">MIT License</a>
         <span>© <span id="copyright-year">2026</span> FeelPost</span>
@@ -552,6 +555,10 @@ npm run dist:win         # Windows .exe</code></pre>
     const GITHUB_URL = `https://github.com/${GITHUB_REPO}`
     const RELEASES_URL = `${GITHUB_URL}/releases/latest`
     const RELEASES_INDEX = `${GITHUB_URL}/releases`
+    const GITEE_REPO = 'smileemile/feelpost'
+    const GITEE_URL = `https://gitee.com/${GITEE_REPO}`
+    const GITEE_RELEASES = `${GITEE_URL}/releases`
+    const GITEE_API = `https://gitee.com/api/v5/repos/${GITEE_REPO}`
     const downloadToggles = [...document.querySelectorAll('[data-download-toggle]')]
     function closeDownloadMenus(except) {
       downloadToggles.forEach((toggle) => {
@@ -629,15 +636,80 @@ npm run dist:win         # Windows .exe</code></pre>
       })
       document.querySelectorAll('[data-release-version]').forEach((element) => { element.textContent = tag })
     }
+    function setDownloadSource(source) {
+      document.querySelectorAll('[data-download-source]').forEach((element) => {
+        element.textContent = source === 'gitee' ? 'Gitee' : 'GitHub'
+      })
+    }
+    async function detectDownloadSource() {
+      try {
+        const geo = await fetchJson('https://api.country.is/', 2000)
+        if (geo && geo.country) return String(geo.country).toUpperCase() === 'CN' ? 'gitee' : 'github'
+      } catch (error) {}
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+      const language = (navigator.language || '').toLowerCase()
+      return timezone === 'Asia/Shanghai' || language.startsWith('zh') ? 'gitee' : 'github'
+    }
+    async function loadGiteeRelease() {
+      const releases = await fetchJson(`${GITEE_API}/releases?per_page=10`, 5000)
+      if (!Array.isArray(releases) || releases.length === 0) return null
+      const release = releases.find((item) => !item.prerelease) || releases[0]
+      const tag = String(release.tag_name || '').trim()
+      if (!tag) return null
+      return {
+        tag_name: tag,
+        html_url: release.html_url || GITEE_RELEASES,
+        assets: Array.isArray(release.assets)
+          ? release.assets.map((asset) => ({ name: asset.name || '', browser_download_url: asset.browser_download_url || '' }))
+          : []
+      }
+    }
+    function applyGiteeRelease(release) {
+      if (!release || !release.tag_name) return false
+      const assets = release.assets || []
+      const findAsset = (pattern) => {
+        const match = assets.find((asset) => pattern.test(asset.name))
+        return match ? match.browser_download_url : null
+      }
+      const urls = {
+        'mac-arm64': findAsset(/arm64[^/]*\.dmg$/i),
+        'mac-x64': findAsset(/x64[^/]*\.dmg$/i),
+        'win-x64': findAsset(/x64[^/]*Setup\.exe$/i) || findAsset(/Setup\.exe$/i),
+        'win-arm64': findAsset(/arm64[^/]*Setup\.exe$/i),
+        'win-portable': findAsset(/Portable\.exe$/i)
+      }
+      document.querySelectorAll('[data-download]').forEach((link) => {
+        const key = link.getAttribute('data-download')
+        if (key === 'all') {
+          link.href = GITEE_RELEASES
+        } else if (urls[key]) {
+          link.href = urls[key]
+        }
+      })
+      document.querySelectorAll('[data-release-version]').forEach((element) => { element.textContent = release.tag_name })
+      setDownloadSource('gitee')
+      return true
+    }
     async function loadLatestRelease() {
+      const source = await detectDownloadSource()
+      if (source === 'gitee') {
+        const giteeRelease = await loadGiteeRelease()
+        if (giteeRelease) {
+          applyGiteeRelease(giteeRelease)
+          return
+        }
+      }
+
+      setDownloadSource('github')
       const release = await fetchJson(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, 6000)
       if (release) {
         const normalized = normalizeRelease(release)
-        if (normalized) { applyRelease(normalized); return }
+        if (normalized) applyRelease(normalized)
+      } else {
+        const badge = await fetchJson(`https://img.shields.io/github/v/release/${GITHUB_REPO}.json`, 6000)
+        const tag = badge && badge.message && /^v?\d/.test(String(badge.message)) ? String(badge.message) : null
+        if (tag) applyRelease({ tag_name: tag, html_url: RELEASES_INDEX, assets: [] })
       }
-      const badge = await fetchJson(`https://img.shields.io/github/v/release/${GITHUB_REPO}.json`, 6000)
-      const tag = badge && badge.message && /^v?\d/.test(String(badge.message)) ? String(badge.message) : null
-      if (tag) applyRelease({ tag_name: tag, html_url: RELEASES_INDEX, assets: [] })
     }
 
     const copyright = document.getElementById('copyright-year')
