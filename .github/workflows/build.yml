@@ -131,15 +131,11 @@ jobs:
           echo "::error::gitee.com DNS is still unavailable"
           exit 1
 
-      - name: Sync code and release to Gitee
-        timeout-minutes: 60
+      - name: Sync code and tag to Gitee
+        timeout-minutes: 10
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-          GITEE_OWNER: smileemile
-          GITEE_REPO: feelpost
           GITEE_TAG: ${{ steps.meta.outputs.tag }}
-          GITEE_NAME: ${{ steps.meta.outputs.name }}
-          GITEE_BODY_FILE: release-notes.md
         shell: bash
         run: |
           set -euo pipefail
@@ -168,4 +164,3 @@ jobs:
 
           retry git push "$GITEE_REMOTE" HEAD:main
           retry git push "$GITEE_REMOTE" "refs/tags/${GITEE_TAG}:refs/tags/${GITEE_TAG}"
-          retry node scripts/publish-gitee.mjs

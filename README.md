@@ -56,7 +56,7 @@ FeelPost 是一个运行在本机的桌面工具，用来把 Spring Boot 后端�
 - Windows ARM64：NSIS 安装包 `.exe`
 - Windows Portable：免安装 `.exe`
 
-Gitee 单个发行版附件上限约 100MB；超过限制的 macOS 大包会自动回退到 GitHub。Gitee 附件由 GitHub Actions 自动同步。
+Gitee 单个发行版附件上限约 100MB；超过限制的 macOS 大包会自动回退到 GitHub。Gitee 安装包由维护者手动上传，代码和 tag 由 GitHub Actions 自动同步。
 
 当前安装包未做代码签名，首次运行可能被系统提示；正式分发前需要补签名。
 
@@ -66,9 +66,9 @@ Gitee 单个发行版附件上限约 100MB；超过限制的 macOS 大包会自�
 - Gitee 下载：<https://gitee.com/smileemile/feelpost/releases>
 - GitHub 仓库：<https://github.com/SmileEmile/feelpost>
 
-国内网络下，官网下载菜单会自动切换到 Gitee；Gitee 没有的附件会逐项回退 GitHub。
+国内网络下，官网下载菜单会自动切换到 Gitee；Gitee 没有的附件会逐项回退 GitHub。Gitee 安装包需要维护者手动上传到 Gitee Releases。
 
-维护者需要在 GitHub 仓库添加 `GITEE_TOKEN` Secret（Gitee 私人令牌，至少包含 projects 权限），GitHub Actions 才能在创建 GitHub Release 后同步代码、tag 和小于 100MB 的安装包到 Gitee。
+维护者需要在 GitHub 仓库添加 `GITEE_TOKEN` Secret（Gitee 私人令牌，至少包含 projects 权限），GitHub Actions 才能在创建 GitHub Release 后同步代码和 tag 到 Gitee；安装包不再自动上传。
 
 ## 快速开始
 
